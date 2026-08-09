@@ -1,0 +1,4 @@
+interface:
+  display_name: "Template Typography Studio"
+  short_description: "Create template-led typography and precise local edits"
+  default_prompt: "Use $template-typography-studio to create or precisely edit transparent template-led typography while preserving approved text and design locks."

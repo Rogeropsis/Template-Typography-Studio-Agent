@@ -1,0 +1,37 @@
+# Runtime task inputs and generated artifacts
+#
+# Keep the public workspace structure, but do not publish private reference
+# images, temporary files, candidate iterations, or final generated assets.
+work/**
+!work/
+!work/.gitkeep
+!work/01_主模板图（A）/
+!work/01_主模板图（A）/.gitkeep
+!work/02_效果参考图（B，可选）/
+!work/02_效果参考图（B，可选）/.gitkeep
+
+# Python caches and local environments
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.venv/
+venv/
+
+# Local secrets and machine-specific files
+.env
+.env.*
+!.env.example
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editor and temporary files
+.idea/
+.vscode/
+*.tmp
+*.temp
+*.log
+

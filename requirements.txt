@@ -1,0 +1,2 @@
+# Optional recommended/tested dependency for deterministic PNG/RGBA/Alpha QA; not required for core generation or editing.
+Pillow>=10.0
