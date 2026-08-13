@@ -47,17 +47,19 @@ Apply these before any recommended strategy:
 11. When the user says “only this,” “keep everything else,” “其余别变,” or equivalent, set `STRICT_LOCAL_EDIT = TRUE` and `LOCK_ALL_EXCEPT_TARGET` automatically.
 12. Require real transparency for transparent-asset tasks: PNG with an RGBA source image and genuinely transparent pixels. Never draw a checkerboard or colored panel to simulate transparency.
 13. Never claim format, dimensions, alpha, edge quality, text correctness, or edit preservation was verified unless the corresponding check was actually performed.
-14. Treat Python and Pillow as optional technical-QA tooling, never as generation dependencies. Before the first transparent-image operation, run the non-mutating capability preflight. If Python or Pillow is unavailable, or the probe cannot execute, warn the user in a dedicated `Technical Alpha QA: UNVERIFIED` line with the exact runtime-scoped reason, continue without installing anything or blocking generation, and repeat that reason at every candidate delivery.
-15. Keep ordinary task writes inside the current `work/任务NNN_<简短任务名>/` directory. Put disposable artifacts in `临时文件/`, reviewable versions in `成品迭代/`, and only approved deliverables in `最终成品/`.
-16. At task completion, obtain explicit user permission before deleting identified temporary or unneeded files. Preserve them unchanged if permission is declined.
+14. For template-driven `CREATE`, the formal artwork must be produced through image generation or image editing from Reference A/B and the locked brief. Do not replace creative hand-lettering with local font layout, SVG/canvas reconstruction, or Pillow drawing unless the user explicitly requests a programmatic/vector implementation or no image-generation route is available and that limitation is disclosed before work starts.
+15. Treat Python and Pillow as optional technical-QA and post-processing tooling, never as the primary creative generation dependency. Use them for probes, masks, chroma-key removal, alpha reintegration, edge cleanup, metadata inspection, and previews. Before the first transparent-image operation, run the non-mutating capability preflight. If Python or Pillow is unavailable, or the probe cannot execute, warn the user in a dedicated `Technical Alpha QA: UNVERIFIED` line with the exact runtime-scoped reason, continue without installing anything or blocking generation, and repeat that reason at every candidate delivery.
+16. Keep ordinary task writes inside the current `work/任务NNN_<简短任务名>/` directory. Put disposable artifacts in `临时文件/`, reviewable versions in `成品迭代/`, and only approved deliverables in `最终成品/`.
+17. At task completion, obtain explicit user permission before deleting identified temporary or unneeded files. Preserve them unchanged if permission is declined.
+18. For every `CREATE`, present one compact `PRE_GENERATION_CHECKPOINT` after gathering the brief and wait for an explicit affirmative reply before the first Glyph Preview or full-image generation. Restate supplied values instead of re-asking them. An initial creation request, silence, or approval of only one field is not generation permission. Invalidate and reconfirm the checkpoint when a key brief item changes; reuse it for later iterations when nothing listed in it changed.
 
 ## Core execution loop
 
 1. Resolve the user workspace, initialize the task directory, inventory A/B, and stop for a selection when either folder contains multiple active images.
 2. Restore or initialize the state ledger and determine `MODE`.
 3. Pass the Safety Gate and resolve only genuinely blocking ambiguity.
-4. For a transparent asset, complete the optional Alpha-QA capability preflight before the first image operation; warn and continue when the backend is unavailable.
-5. Follow the mode-specific workflow without re-asking supplied information.
-6. Save and QA every candidate in `成品迭代/`; repair failures where possible.
+4. For `CREATE`, present the mandatory consolidated checkpoint without re-asking supplied information, then stop until the user explicitly approves generation.
+5. For a transparent asset, after any required CREATE checkpoint approval, complete the optional Alpha-QA capability preflight before the first image operation; warn and continue when the backend is unavailable.
+6. Follow the remaining mode-specific workflow and save each candidate in `成品迭代/`; repair QA failures where possible.
 7. Present the candidate with truthful verification status. Update `CURRENT_APPROVED_BASELINE` only after explicit approval, then save the approved deliverable in `最终成品/`.
 8. Inventory cleanup candidates and complete the user-confirmed cleanup gate from `workspace-protocol.md` before closing the task.

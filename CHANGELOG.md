@@ -1,6 +1,30 @@
 # Changelog
 
-All notable implementation changes are recorded here. Product behavior remains governed by Mother Specification v0.4.
+All notable implementation changes are recorded here. Product behavior remains governed by Mother Specification v0.5.
+
+## [0.4.0] — 2026-08-13
+
+本版本收紧了正式创作的授权边界与执行路径：每次 CREATE 都会先汇总完整简报，获得明确生成许可后才开始图像操作；正式艺术字以图像生成或编辑为主，程序化工具回归确定性技术处理与显式回退角色。
+
+### Generation authorization
+
+- 新增每个 CREATE 必须展示的统一 `PRE_GENERATION_CHECKPOINT`，一次汇总精确双语文字、A/B 角色、布局层级、配色、语义元素、核心语言、艺术化强度与透明路线。
+- 将字段确认与生成许可分离：初始创建请求、沉默或只确认单个字段不再被视为开始生成的授权；只有用户在看到完整检查点后的明确肯定答复才允许首次 Glyph Preview 或完整生成。
+- 新增检查点状态与生命周期。关键简报字段变化时设置 `INVALIDATED`、展示更新简报并重新等待批准；简报未变的后续迭代复用既有批准，避免重复确认。
+
+### Creative and technical tool boundaries
+
+- 正式模板驱动艺术字必须基于 Reference A、可选 Reference B 与锁定简报，通过图像生成或图像编辑产生；本地字体排版、Pillow 绘制、SVG 与 canvas 不再是静默替代创意手绘的路径。
+- 图像生成路线不可用时，必须在采用确定性回退前披露限制；用户明确要求程序化或矢量实现时仍可按要求执行。
+- 明确 Python/Pillow 的可选技术 QA 与后处理职责，包括能力探测、蒙版、纯色去底、Alpha 回填、边缘清理、元数据检查与预览。
+- 为透明 PNG 明确两条交付路线：优先直接生成可靠 Alpha；否则在平坦纯色键控背景上生成，再去底、修复边缘并检查最终 Alpha。
+- EDIT 中区分创意字形修订与确定性技术编辑：前者基于当前批准基准与参考图走图像编辑，后者可使用颜色映射、裁切、缩放、蒙版与 Alpha 处理等程序化操作。
+
+### Documentation and validation
+
+- 将行为母规范升级到 v0.5，并同步 CREATE、EDIT、Revision、状态账本与总体流程图。
+- 将行为评估扩展到 24 个场景，新增检查点批准、失效与复用，以及创意生成与技术处理边界用例。
+- 修正 README 中的评估数量、母规范链接与 MIT 许可证说明。
 
 ## [0.3.0] — 2026-08-09
 

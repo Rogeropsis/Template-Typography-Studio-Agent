@@ -2,7 +2,7 @@
 
 Template Typography Studio is a Codex Skill for creating and precisely editing template-led artistic typography. It keeps user-approved text exact, separates structural and effect references, isolates every task under `work/`, supports bilingual text locking and glyph previews, preserves approved baselines during local edits, and optionally verifies real PNG alpha properties without making Python a generation dependency.
 
-The behavior source of truth is [the mother specification](docs/specification/mother-spec-v0.4.md). Change that specification first when changing product behavior, then synchronize the Skill and evaluations.
+The behavior source of truth is [the mother specification](docs/specification/mother-spec-v0.5.md). Change that specification first when changing product behavior, then synchronize the Skill and evaluations.
 
 ## What is included
 
@@ -16,8 +16,8 @@ The behavior source of truth is [the mother specification](docs/specification/mo
 - `skill/template-typography-studio/references/qa-safety-delivery.md` — Safety Gate, Automatic QA, Alpha verification, and delivery contract.
 - `skill/template-typography-studio/scripts/inspect_png_alpha.py` — optional conservative PNG/RGBA/alpha inspection.
 - `skill/template-typography-studio/scripts/init_task_workspace.py` — dependency-free initializer for shared A/B folders and one classified task directory.
-- `requirements.txt` — optional Pillow dependency for deterministic Alpha QA; not required for generation or editing.
-- `validation/behavioral/evaluation-checklist.md` — twenty-two forward-evaluation cases covering state, locks, workspace isolation, A/B selection, cleanup, optional-QA fallback, revisions, and safety.
+- `requirements.txt` — optional Pillow dependency for deterministic Alpha QA and post-processing; not required as the creative generation or editing backend.
+- `validation/behavioral/evaluation-checklist.md` — twenty-four forward-evaluation cases covering state, locks, workspace isolation, A/B selection, cleanup, optional-QA fallback, revisions, and safety.
 - `validation/unit/` — deterministic unit tests for the workspace initializer and alpha inspector.
 - `CHANGELOG.md` — implementation-level release history.
 
@@ -40,7 +40,7 @@ template-typography-studio-agent/
 │       └── 最终成品/
 ├── docs/
 │   └── specification/
-│       └── mother-spec-v0.4.md
+│       └── mother-spec-v0.5.md
 ├── skill/
 │   └── template-typography-studio/
 │       ├── SKILL.md
@@ -84,6 +84,8 @@ Example CREATE request:
 ```text
 Use $template-typography-studio. Treat the first image as Reference A and the second as Reference B. Create transparent bilingual title lettering for "直到大地变成橙子" / "Till the Lands Become an Orange". Core language: Chinese. Stylization: medium.
 ```
+
+Before the first Glyph Preview or full-image generation, the Skill presents one consolidated brief checkpoint and waits for explicit approval. Formal CREATE artwork uses image generation or editing from the selected references and approved brief; local fonts, Pillow, SVG, and canvas are reserved for explicitly requested implementations, disclosed fallbacks, or deterministic technical post-processing.
 
 Example EDIT request:
 
@@ -143,4 +145,4 @@ Then follow [the evaluation checklist](validation/behavioral/evaluation-checklis
 6. Never describe a visual judgment as technical verification.
 7. Keep normal task artifacts under `work/任务NNN_<简短任务名>/` and never use the installed Skill directory as the task workspace.
 
-No software license is selected in this package. Choose and add the intended license before representing the repository as open source.
+This project is available under the [MIT License](LICENSE).

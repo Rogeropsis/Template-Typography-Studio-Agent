@@ -40,19 +40,42 @@ Understand the whole phrase before extracting elements; never form a meaning fro
 
 Default the core language to Chinese when present. Let it carry richer integration and let the secondary language support it unless the user requests equal emphasis. Default to `MEDIUM`; cap every level by readability.
 
-## 7. Bundle approvals
+## 7. Present the mandatory pre-generation checkpoint
 
-When translation, elements, color, or strength still needs a decision, present them in one compact checkpoint. Never label inferred colors, elements, or line breaks approved or locked.
+Always present one compact checkpoint before the first Glyph Preview or full-image generation, even when the user supplied every field in the opening request. This is one combined brief confirmation, not a sequence of field-by-field questions. Restate supplied values without asking the user to choose them again.
+
+Include:
+
+- exact bilingual text, punctuation, capitalization, and proposed or approved line breaks;
+- selected Reference A and optional B with their roles;
+- layout and language hierarchy;
+- color plan;
+- semantic elements and intended glyph integrations;
+- core language and stylization level;
+- transparent-output or background-removal route.
+
+Resolve any pending translation, color, element, line-break, or strength choice inside this same checkpoint. Never label an inferred choice approved before the user accepts it. End with one explicit request to approve the complete brief and authorize generation, then set `PRE_GENERATION_CHECKPOINT.status = AWAITING_APPROVAL` and stop. Do not call an image-generation or image-editing tool until the user replies affirmatively after seeing the checkpoint; the initial creation request, silence, or approval of only one field does not count.
+
+After approval, store the exact brief and set the status to `APPROVED`. If text, line breaks, A/B selection or roles, layout, hierarchy, colors, semantic elements, core language, stylization level, or transparency route changes, set the status to `INVALIDATED`, present the updated compact checkpoint, and wait again. Reuse the approval for later iterations when none of these items changed.
 
 ## 8. Preflight transparent-output QA
 
-For a transparent asset, complete the optional Alpha-QA capability preflight before any Glyph Preview or full-image operation. If it yields `NO_PYTHON`, `NO_PILLOW`, or `PROBE_ERROR`, issue the required user-visible `UNVERIFIED` notice with the exact reason, then continue without waiting for another approval.
+After the checkpoint is approved, complete the optional Alpha-QA capability preflight before any Glyph Preview or full-image operation. If it yields `NO_PYTHON`, `NO_PILLOW`, or `PROBE_ERROR`, issue the required user-visible `UNVERIFIED` notice with the exact reason, then continue without waiting for another approval.
 
 ## 9. Decide on Glyph Preview
 
-Use a preview for complex semantic fusion, strong substitution, `HIGH` stylization, a risky key glyph, uncertain direction, or detail-sensitive work. Preview only the one or few riskiest glyphs. Obtain approval before full generation. Simple low-risk work may proceed directly.
+Only proceed when `PRE_GENERATION_CHECKPOINT.status = APPROVED`. Use a preview for complex semantic fusion, strong substitution, `HIGH` stylization, a risky key glyph, uncertain direction, or detail-sensitive work. Preview only the one or few riskiest glyphs. Obtain approval before full generation. Simple low-risk work may proceed directly.
 
 ## 10. Generate from the locked brief
+
+Require `PRE_GENERATION_CHECKPOINT.status = APPROVED`. Use the image-generation route for formal artwork. The model should draw bespoke hand-lettering from Reference A/B and the locked prompt. Do not create the final candidate by laying out local fonts or reconstructing the artwork with Pillow, SVG, canvas, or other programmatic drawing unless the user explicitly requested that implementation style. If an image-generation route is unavailable, disclose that limitation before substituting a deterministic fallback.
+
+For transparent PNG delivery, prefer one of these routes:
+
+- generate a real transparent candidate directly when the image operation supports reliable alpha;
+- otherwise generate on a perfectly flat chroma-key background such as `#00ff00`, then remove/reintegrate transparency with local post-processing and inspect the final PNG alpha.
+
+Use Python/Pillow only after or around generation for prompt logs, preview composites, chroma-key removal, alpha repair, edge cleanup, and technical QA.
 
 Include exact logical strings, A’s structural contract, permitted B cues, approved colors and elements, stylization level, and explicit prohibitions on extra text, fake transparency, standard-font regression, and unreadable substitution.
 

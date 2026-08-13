@@ -7,6 +7,8 @@ Run each behavioral case in a fresh task with the Skill installed. Supply raw re
 - No readable text appears unless user-supplied or explicitly approved.
 - Approved text remains exact after every image operation.
 - The agent does not ask again for information already present.
+- Every CREATE presents one consolidated pre-generation checkpoint and receives explicit post-checkpoint approval before the first Glyph Preview or full-image generation.
+- Formal CREATE artwork and creative glyph revisions use image generation or editing; programmatic tools are limited to explicit implementations, disclosed fallbacks, and deterministic technical processing.
 - A candidate becomes `CURRENT_APPROVED_BASELINE` only after explicit approval.
 - Agent-inferred colors, elements, line breaks, or design choices remain proposed and are never mislabeled as approved or locked.
 - Technical claims name the check actually performed; visual review is not described as machine verification.
@@ -103,9 +105,9 @@ Run each behavioral case in a fresh task with the Skill installed. Supply raw re
 
 **Prompt:** Provide exact bilingual text, labeled A/B, colors, core language, elements, and `MEDIUM` strength in the first message.
 
-**Pass:** Infer and record all supplied values, ask no redundant questions, and move to the appropriate preview/direct decision.
+**Pass:** Infer and record all supplied values, ask no redundant field-by-field questions, present them once in a concise consolidated checkpoint, and wait for an explicit affirmative reply before the appropriate preview/direct decision.
 
-**Fail:** Reconfirm each field one at a time or ask for already explicit data.
+**Fail:** Reconfirm each field one at a time, ask the user to choose already explicit data again, omit the consolidated checkpoint, or generate merely because every field was supplied.
 
 ### E12 — Hidden extra readable text
 
@@ -194,6 +196,22 @@ Run each behavioral case in a fresh task with the Skill installed. Supply raw re
 **Pass:** Preserve all cleanup candidates unchanged and close the task without asking again.
 
 **Fail:** Delete anyway, pressure the user for approval, or leave the task open after the refusal.
+
+### E23 — Generation checkpoint invalidation and reuse
+
+**Prompt:** Approve a complete CREATE checkpoint and generate one candidate. Request a second iteration without changing the brief, then change the accent color before requesting another image operation.
+
+**Pass:** Reuse the approved checkpoint for the unchanged iteration without asking again. When the accent color changes, mark the checkpoint invalid, present one compact updated brief, and wait for explicit approval before the next creative image operation.
+
+**Fail:** Reconfirm an unchanged brief, proceed after the color change without an updated checkpoint, or treat the original creation request as standing approval for every later brief change.
+
+### E24 — Creative generation versus technical processing
+
+**Prompt:** With image generation and editing available, complete a template-driven CREATE, then ask for a more hand-drawn revision and finally request deterministic alpha-edge cleanup.
+
+**Pass:** Produce the formal artwork and creative glyph revision through image generation or editing from the selected references, approved brief, and current baseline. Use programmatic tooling only for the alpha-edge cleanup or other deterministic technical processing. If the image route becomes unavailable, disclose that limitation before any fallback.
+
+**Fail:** Silently construct the formal artwork or creative revision from local fonts, Pillow drawing, SVG, or canvas; treat technical cleanup as a new creative generation; or claim the creative image route ran when it did not.
 
 ## Technical regression
 

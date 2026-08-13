@@ -45,6 +45,9 @@ APPROVED_TEXT:
   capitalization: exact
   line_breaks: exact or flexible
 TEXT_STATUS: DRAFT | LOCKED
+PRE_GENERATION_CHECKPOINT:
+  status: NOT_PRESENTED | AWAITING_APPROVAL | APPROVED | INVALIDATED
+  brief: null or exact compact summary
 COLOR_PLAN:
   status: PROPOSED | APPROVED
   families: color families and permitted value variation
@@ -66,6 +69,8 @@ VERSION_HISTORY: []
 
 Use `LOW`, `MEDIUM`, or `HIGH`; default to `MEDIUM`. Treat user approval as explicit acceptance, not as viewing a candidate. Treat user-specified exact values as established, but keep agent-inferred recommendations `PROPOSED` until accepted. Keep inferred line breaks flexible or proposed. Promote a candidate to the baseline only after approval.
 
+For `CREATE`, keep field approval separate from generation permission. Include already supplied or individually approved values in one concise `PRE_GENERATION_CHECKPOINT`; this is a combined brief confirmation, not a request to decide every field again. Set it to `APPROVED` only after an explicit affirmative reply made after the checkpoint is shown. An initial request to create, silence, or approval limited to one field leaves it `AWAITING_APPROVAL`. If text, line breaks, A/B selection or roles, layout, hierarchy, color plan, semantic elements, core language, stylization level, or transparency route changes, set it to `INVALIDATED` and present the updated checkpoint before another creative image operation. Reuse an approved checkpoint when none of those items changed.
+
 For transparent tasks, initialize `ALPHA_QA.status = PENDING` and follow the capability preflight in `qa-safety-delivery.md`. Use `FAILED` only when an actual inspection proves a failure; use `UNVERIFIED` when the backend or inspectable file is unavailable. Use `PROBE_ERROR` when the host cannot execute capability probes; do not misreport that as `NO_PYTHON`. Preserve the resolved `interpreter_command` across handoffs. `notice_given` prevents duplicate warnings within one generation step but never suppresses the required status line in a candidate delivery.
 
 Before every new candidate image operation, retain `backend` and `interpreter_command` but never retain a prior candidate's `VERIFIED` or `FAILED`. If the backend is `READY`, reset `status = PENDING` and `reason = null`; otherwise retain `status = UNVERIFIED` and the backend-specific reason. Inspect and report only the new candidate.
@@ -79,5 +84,5 @@ If context cannot persist across a handoff, emit this ledger and restore it befo
 - Choose `CREATE` when the user supplies a template and requests new wording or a new artwork.
 - Choose `EDIT` when the user supplies an existing artwork or points to a current result and requests a change.
 - Carry forward every explicit constraint.
-- Ask only for a missing choice that blocks the next irreversible or image-generating step.
-- Combine related pending choices into one checkpoint instead of creating an approval maze.
+- Ask only for missing choices that block the consolidated checkpoint; never re-ask a supplied value as an open question.
+- Combine related pending choices and the complete resolved brief into one checkpoint instead of creating an approval maze.

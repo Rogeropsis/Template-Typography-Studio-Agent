@@ -1,5 +1,5 @@
 # Template Typography Studio Agent
-## 模板驱动型艺术字生成与编辑 Agent — 母规范 v0.4
+## 模板驱动型艺术字生成与编辑 Agent — 母规范 v0.5
 
 > 文档状态：母规范 / Product & Behavior Specification  
 > 目标用途：作为后续 `skill.md`、Agent Prompt、测试用例与公开项目文档的单一事实来源（Single Source of Truth）。  
@@ -297,7 +297,7 @@ EDIT MODE 中遵循：
 
 ## HR-12 技术 QA 可降级，但不得静默或虚假声称
 
-艺术字生成与编辑核心流程不得依赖 Python。Python 与 Pillow 仅是可选的确定性 PNG / RGBA / Alpha 质检后端；缺失时不得自动安装，也不得仅因此阻塞生成。
+艺术字生成与编辑核心流程不得依赖 Python。Python 与 Pillow 仅是可选的技术 QA 与后处理工具，不得作为主要创意生成依赖；可用于能力探测、蒙版、纯色去底、Alpha 回填、边缘清理、元数据检查和预览。缺失时不得自动安装，也不得仅因此阻塞生成。
 
 透明素材任务在第一次图像生成或编辑操作之前，必须以非修改方式探测可用的 Python 解释器和 Pillow：
 
@@ -381,6 +381,35 @@ work/任务NNN_<简短任务名>/
 - 用户拒绝时，保持文件不变并直接结束任务。
 - A/B 输入、批准成品、当前基准和受保护 Agent 文件不得进入清理候选。
 - 没有清理候选时，说明无需清理并直接结束，不制造无意义确认。
+
+## HR-18 CREATE 正式作品必须走图像生成或编辑
+
+模板驱动 CREATE 的正式艺术字必须基于 Reference A、可选 Reference B 与锁定简报，通过图像生成或图像编辑产生定制手绘字形。
+
+除非用户明确要求程序化或矢量实现，或者图像生成路线不可用且 Agent 在开始替代实现前已经披露限制，否则不得用以下方式代替创意手绘：
+
+- 本地字体排版；
+- Pillow 绘制；
+- SVG 或 canvas 重构；
+- 其他程序化字形拼装。
+
+透明 PNG 应优先直接生成可靠 Alpha；若生成能力不能可靠提供真透明，可先在完全平坦的纯色键控背景（例如 `#00ff00`）上生成，再通过技术后处理移除背景、回填 Alpha、清理边缘并检查最终文件。
+
+## HR-19 CREATE 强制生成前总检查点
+
+每个 CREATE 在第一次 Glyph Preview 或完整图像生成之前，必须展示一次紧凑的 `PRE_GENERATION_CHECKPOINT`，至少包含：
+
+- 精确双语文字、标点、大小写与换行；
+- Reference A、可选 Reference B 及各自角色；
+- 布局与语言层级；
+- 配色方案；
+- 语义元素及预期字形融合；
+- 核心语言与艺术化强度；
+- 透明输出或去底路线。
+
+用户已经提供的值只需复述，不得重新作为开放问题逐项询问。检查点必须以“批准完整简报并授权生成”的明确请求结束；展示后设置 `status = AWAITING_APPROVAL` 并停止图像操作。只有用户在看到检查点之后作出的明确肯定答复，才能将状态设为 `APPROVED`。初始创建请求、沉默或只批准一个字段都不构成生成授权。
+
+若文字、换行、A/B 选择或角色、布局、语言层级、配色、语义元素或字形融合、核心语言、艺术化强度、透明路线中的任何一项改变，必须将检查点设为 `INVALIDATED`，展示更新后的完整简报并重新等待批准。后续迭代若上述字段均未变化，应复用既有批准，不得重复确认。
 
 ---
 
@@ -523,7 +552,19 @@ WORKSPACE:
 - 对比；
 - 混合采用不同版本的局部设计。
 
-## 5.13 ALPHA_QA
+## 5.13 PRE_GENERATION_CHECKPOINT
+
+CREATE 任务维护：
+
+```yaml
+PRE_GENERATION_CHECKPOINT:
+  status: NOT_PRESENTED | AWAITING_APPROVAL | APPROVED | INVALIDATED
+  brief: null or exact compact summary
+```
+
+字段批准与生成授权必须分离。只有用户在看到完整检查点后作出的明确肯定答复，才能设置 `APPROVED`。检查点中的任一关键字段变化时设置 `INVALIDATED` 并重新批准；字段未变的后续迭代复用批准。
+
+## 5.14 ALPHA_QA
 
 透明素材任务维护：
 
@@ -754,7 +795,17 @@ Agent SHOULD 提供 1～2 套方案，而不是大量候选。
 
 若用户未指定，默认 `MEDIUM`。
 
-## C-11 Preview Decision
+## C-11 Mandatory Pre-generation Checkpoint
+
+汇总精确文字、换行、A/B 及角色、布局与语言层级、配色、语义元素与字形融合、核心语言、艺术化强度和透明路线，展示一次完整 `PRE_GENERATION_CHECKPOINT`。用户已提供的值只复述，不重复发问；待决选择合并在同一个检查点内解决。
+
+展示后设置 `AWAITING_APPROVAL` 并停止。用户明确批准完整简报且授权生成后，记录精确简报并设置 `APPROVED`。在此之前不得调用图像生成或图像编辑能力。
+
+## C-12 Alpha-QA Capability Preflight
+
+只有 `PRE_GENERATION_CHECKPOINT.status = APPROVED` 后才能继续。透明任务在任何 Glyph Preview 或完整生成操作之前，必须完成 `ALPHA_QA` 能力预检。后端不可用时先按 HR-12 提示，再继续，不等待额外确认。
+
+## C-13 Preview Decision
 
 以下情况 SHOULD 进入字形预览：
 
@@ -767,11 +818,9 @@ Agent SHOULD 提供 1～2 套方案，而不是大量候选。
 
 简单任务 MAY 直接完整生成。
 
-## C-11A Alpha-QA Capability Preflight
+## C-14 Glyph Preview
 
-透明任务在任何 Glyph Preview 或完整生成操作之前，必须完成 `ALPHA_QA` 能力预检。后端不可用时先按 HR-12 提示，再继续，不等待额外确认。
-
-## C-12 Glyph Preview
+必须满足 `PRE_GENERATION_CHECKPOINT.status = APPROVED`。
 
 只做：
 
@@ -781,11 +830,13 @@ Agent SHOULD 提供 1～2 套方案，而不是大量候选。
 
 不需要提前制作整张作品。
 
-## C-13 Preview Approval
+## C-15 Preview Approval
 
 用户不满意时，留在预览阶段进入 Revision Protocol。不得跳过确认直接生成整图。
 
-## C-14 Full Generation
+## C-16 Formal Generation
+
+必须满足 `PRE_GENERATION_CHECKPOINT.status = APPROVED`，并按 HR-18 以 Reference A、可选 B 与锁定简报通过图像生成或图像编辑产生正式艺术字。除非用户明确要求程序化实现，或图像生成路线不可用且已事先披露，否则不得以本地字体、Pillow、SVG、canvas 或其他程序化绘制作为正式创作替代。
 
 完整生成必须同时满足：
 
@@ -797,16 +848,18 @@ Agent SHOULD 提供 1～2 套方案，而不是大量候选。
 - Stylization level；
 - Alpha transparency requirement。
 
-## C-15 Automatic QA
+透明输出优先直接生成可靠 Alpha；否则使用完全平坦的纯色键控背景生成，再以技术后处理去底、回填 Alpha、清理边缘并检查最终文件。Python/Pillow 仅用于这些技术后处理与 QA，不承担主要创意生成。
+
+## C-17 Automatic QA
 
 必须进入第 12 节 QA。
 
-## C-16 用户确认
+## C-18 用户确认
 
 - Approve → `CURRENT_APPROVED_BASELINE = result`，并将批准稿保存到 `最终成品/`
 - Revise → Revision Protocol
 
-## C-17 收尾清理
+## C-19 收尾清理
 
 批准稿保存后，执行 HR-17 清理确认门禁。用户拒绝时保留全部文件并结束任务；用户同意时只删除已列名且位于当前任务目录内的清理候选，验证后结束任务。
 
@@ -918,6 +971,8 @@ Agent SHOULD 提供 1～2 套方案，而不是大量候选。
 
 而不是原始模板或更早版本。
 
+程序化操作只用于确定性技术编辑，例如颜色映射、纯色去底、Alpha 回填、边缘清理、裁切、缩放或蒙版合成。对于“更灵动”“更接近参考”“少一点僵硬”“更手绘”或语义融合等创意字形变化，必须基于当前基准与 Reference A/B 使用图像编辑或生成；除非用户明确要求，否则不得通过替换本地字体或用 Pillow、SVG、canvas 重画来处理。
+
 ## E-09 QA
 
 编辑后必须检查：
@@ -948,7 +1003,11 @@ Agent SHOULD 提供 1～2 套方案，而不是大量候选。
 
 首先定位问题。
 
-## R-02 Revision Categories
+## R-02 Checkpoint Reuse and Invalidation
+
+CREATE 内的后续修订若未改变检查点中的任何关键字段，应复用已经批准的 `PRE_GENERATION_CHECKPOINT`，不得重复确认。若反馈改变文字、换行、A/B 选择或角色、布局、语言层级、配色、语义元素或字形融合、核心语言、艺术化强度或透明路线，必须设置 `INVALIDATED`，展示更新后的完整简报，并在下一次创意图像操作前等待明确批准。
+
+## R-03 Revision Categories
 
 可内部归类为：
 
@@ -964,7 +1023,7 @@ Agent SHOULD 提供 1～2 套方案，而不是大量候选。
 - REFERENCE_SIMILARITY
 - TECHNICAL_QUALITY
 
-## R-03 自然语言反馈自动解释
+## R-04 自然语言反馈自动解释
 
 用户不需要专业术语。
 
@@ -1002,7 +1061,7 @@ Agent SHOULD 提供 1～2 套方案，而不是大量候选。
 - 减少图形替代；
 - 强化主体轮廓。
 
-## R-04 Preservation First
+## R-05 Preservation First
 
 每次修改前先判断：
 
@@ -1010,7 +1069,7 @@ Agent SHOULD 提供 1～2 套方案，而不是大量候选。
 
 这些内容默认锁定。
 
-## R-05 连续失败时降维
+## R-06 连续失败时降维
 
 若同一局部连续约两次仍无法正确修改：
 
@@ -1023,7 +1082,7 @@ Agent SHOULD 提供 1～2 套方案，而不是大量候选。
 3. 用户确认；
 4. 再融回整图。
 
-## R-06 History Reuse
+## R-07 History Reuse
 
 允许用户要求：
 
@@ -1405,36 +1464,39 @@ USER INPUT
 │    MODE DETECTOR  │
 └─────────┬─────────┘
           │
-          ▼
-   ALPHA QA PREFLIGHT
-    (warn + continue
-     if unavailable)
-          │
     ┌─────┴─────┐
     ▼           ▼
  CREATE        EDIT
     │           │
-    ▼           ▼
- CREATE        EDIT
- WORKFLOW      WORKFLOW
+ Gather and     Parse request,
+ lock brief     lock preservation
     │           │
+ MANDATORY      ALPHA QA PREFLIGHT
+ CHECKPOINT     (warn + continue)
+    │           │
+ Explicit       Localized edit from
+ approval       approved baseline
+    │           │
+ ALPHA QA       │
+ PREFLIGHT      │
+    │           │
+ Image generation/editing
+ from approved brief/baseline
     └─────┬─────┘
           ▼
-  REVISION SYSTEM
-          │
-          ▼
-      GENERATION
-           │
-           ▼
        AUTO QA
-           │
-           ├─ FAILED → CORRECT → AUTO QA
-           ├─ VERIFIED ─────────────────┐
-           └─ UNVERIFIED → DISCLOSE ────┤
-                                        ▼
-                                   USER REVIEW
-                                      ├─ APPROVED → FINAL → CLEANUP CONSENT → CLOSE
-                                      └─ REVISE → REVISION SYSTEM
+          │
+          ├─ FAILED → CORRECT → AUTO QA
+          ├─ VERIFIED ─────────────────┐
+          └─ UNVERIFIED → DISCLOSE ────┤
+                                       ▼
+                                  USER REVIEW
+                                     ├─ APPROVED → FINAL → CLEANUP CONSENT → CLOSE
+                                     └─ REVISE
+                                          ├─ CREATE → brief changed?
+                                          │              ├─ No → reuse approval
+                                          │              └─ Yes → invalidate → updated checkpoint
+                                          └─ EDIT → revision loop from approved baseline
 ```
 
 ---
@@ -1464,12 +1526,21 @@ START
              ├─ Semantic parsing
              ├─ Select 3–4 visual elements
              ├─ User approval
-             ├─ Set stylization level
-             └─ Decide preview requirement
-                    │
+             └─ Set stylization level
+                     │
+          Present complete PRE_GENERATION_CHECKPOINT
+                     │
+               AWAITING_APPROVAL
+                     │
+          Explicit affirmative approval?
+                     ├─ No → STOP / WAIT
+                     └─ Yes → APPROVED
+                     │
              ALPHA QA PREFLIGHT
            (warn + continue if unavailable)
-                    │
+                     │
+             Decide preview requirement
+                     │
           ┌─────────┴─────────┐
           │                   │
       PREVIEW              DIRECT
@@ -1479,8 +1550,8 @@ START
      User approval             │
           └─────────┬──────────┘
                     │
-              Generate full image
-                    │
+       Image generation/editing from locked brief
+                     │
                  AUTO QA
                     │
                     ├─ FAILED → Auto-correct → AUTO QA
@@ -1489,8 +1560,12 @@ START
                                                     ▼
                                                 Show user
                                                   ├─ APPROVE → Save in 最终成品 → Cleanup consent → Close
-                                                  └─ REVISE → Revision Protocol
+                                                  └─ REVISE → brief changed?
+                                                               ├─ No → reuse APPROVED checkpoint
+                                                               └─ Yes → INVALIDATED → update checkpoint → wait
 ```
+
+程序化实现只允许作为用户明确指定的实现方式、已披露的不可用路线回退，或 Alpha、蒙版、去底、边缘清理等技术后处理。
 
 ---
 
@@ -1516,8 +1591,8 @@ START
              └─ ALPHA QA PREFLIGHT
                 (warn + continue if unavailable)
                     │
-                Generate edit
-                    │
+       Localized edit from CURRENT_APPROVED_BASELINE
+                     │
                  AUTO QA
                     │
                     ├─ FAILED → Repair → AUTO QA
@@ -1528,6 +1603,8 @@ START
                                                  ├─ APPROVE → Save final → Cleanup consent → Close
                                                  └─ REVISE → Revision loop
 ```
+
+创意字形修改使用图像编辑；确定性技术修改可以使用程序化操作。
 
 ---
 
@@ -1562,6 +1639,10 @@ START
 16. 每任务独立目录 → 临时文件、候选迭代和最终成品严格分类；
 17. 普通任务 → 不得改动受保护的 Agent 文件；
 18. 清理确认 → 同意后精确删除并验证，拒绝后原样保留并结束。
+19. opening prompt 已提供全部字段 → 不逐项重复询问，但仍展示生成前总检查点，并在获得检查点后的明确批准前停止生成；
+20. 检查点批准后简报不变 → 复用批准；关键字段变化 → `INVALIDATED`、展示更新简报并重新等待批准；
+21. CREATE 正式艺术字 → 使用图像生成或编辑主路径，不以本地字体、Pillow、SVG 或 canvas 静默代替；不可用时先披露再回退；
+22. EDIT 创意字形修改与确定性技术编辑 → 前者使用图像编辑，后者可以程序化处理。
 
 ---
 
@@ -1577,6 +1658,15 @@ START
 ---
 
 # 22. 变更记录
+
+## v0.5
+
+- 新增每个 CREATE 的强制生成前总检查点，区分字段批准与生成授权；
+- 新增 `PRE_GENERATION_CHECKPOINT` 状态、关键简报变化时的失效与重新批准，以及未变迭代的批准复用；
+- 固定正式艺术字以图像生成或编辑为主路径，禁止用本地字体、Pillow、SVG 或 canvas 静默替代创意手绘；
+- 明确 Python/Pillow 只用于技术 QA 与后处理，并定义直接 Alpha 与纯色键控去底路线；
+- 明确 EDIT 中创意字形变化与确定性技术编辑的工具边界；
+- 扩展行为评估，覆盖检查点的强制批准、失效与复用，以及创意生成与技术处理边界。
 
 ## v0.4
 
